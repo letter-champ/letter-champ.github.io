@@ -1,0 +1,7 @@
+src/dist/
+src/pwa/
+src/ml/*.bin
+src/ml/*.npy
+src/test/shots/
+src/test/_page.html
+__pycache__/

@@ -1,0 +1,1406 @@
+<title>Little Letters</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+/* Layout: one full-screen stage; screens swap in place. A kid's notebook world:
+   aqua sky desk, white paper boards with Indian four-line-copy guide lines (blue lines, red baseline). */
+:root {
+  --sky: #DDF0F2;      /* desk / page ground */
+  --sky-deep: #B9E0E4;
+  --paper: #FFFFFF;
+  --ink: #1D2B4F;      /* text */
+  --ink-soft: #5A6A8C;
+  --tomato: #FF6347;
+  --sun: #FFC23D;
+  --grape: #7A5CFA;
+  --leaf: #27AE6B;
+  --line-blue: #8EB6E8;
+  --line-red: #EF8A8A;
+  --gold: #F5A800;
+  --shadow: 0 6px 0 rgba(29, 43, 79, .12);
+  --f-display: "Baloo 2", "Chalkboard SE", "Comic Sans MS", system-ui, sans-serif;
+  --f-letter: "Andika", "Trebuchet MS", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { background: var(--sky); color: var(--ink); font-family: var(--f-display); overflow: hidden;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 4px solid var(--grape); outline-offset: 3px; }
+.screen { position: fixed; inset: 0; display: flex; flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.big-btn { background: var(--tomato); color: #fff; border-radius: 999px; font-weight: 800; font-size: clamp(22px, 3.2vw, 34px);
+  padding: .35em 1.2em .4em; box-shadow: 0 7px 0 #C9432B; transition: transform .1s; }
+.big-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 #C9432B; }
+.big-btn[disabled] { background: #9AA7BF; box-shadow: 0 7px 0 #7A86A0; }
+.round-btn { width: 64px; height: 64px; border-radius: 50%; background: var(--paper); box-shadow: var(--shadow);
+  display: grid; place-items: center; flex: none; }
+.round-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(29,43,79,.12); }
+.round-btn svg { width: 36px; height: 36px; }
+
+/* ---------- Map ---------- */
+#map { overflow: hidden; }
+.map-top { display: flex; align-items: center; gap: 14px; padding-block: 12px 4px; }
+.map-top .hello { font-size: clamp(22px, 3vw, 34px); font-weight: 800; line-height: 1; flex: 1; min-width: 0; }
+.map-top .hello small { display: block; font-size: .5em; font-weight: 600; color: var(--ink-soft); }
+.counter { display: flex; align-items: center; gap: 6px; background: var(--paper); border-radius: 999px; padding: 6px 14px 6px 8px;
+  box-shadow: var(--shadow); font-weight: 800; font-size: 22px; font-variant-numeric: tabular-nums; }
+.counter .ico { font-size: 26px; line-height: 1; }
+#lock { width: 48px; height: 48px; opacity: .55; position: relative; }
+#lock svg { width: 26px; height: 26px; }
+#lock .ring { position: absolute; inset: 0; border-radius: 50%; }
+.map-hero { display: flex; align-items: center; gap: clamp(12px, 3vw, 40px); padding-block: 6px 10px; flex-wrap: wrap; }
+.map-hero .pip-wrap { width: clamp(110px, 16vw, 180px); flex: none; }
+.map-hero .cta { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.map-hero .nap { font-size: 18px; color: var(--ink-soft); font-weight: 600; }
+.chips { display: flex; gap: 10px; flex-wrap: wrap; }
+.chip { background: var(--paper); border-radius: 999px; padding: 6px 16px; font-weight: 700; font-size: 18px; box-shadow: var(--shadow); }
+.islands { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 16px; padding-block: 8px 24px; align-content: start; -webkit-overflow-scrolling: touch; }
+.island { background: var(--paper); border-radius: 28px 28px 34px 34px; padding: 12px 14px 16px; box-shadow: 0 8px 0 var(--isl-dark);
+  border-top: 10px solid var(--isl); position: relative; }
+.island h3 { margin: 0 0 8px; font-size: 19px; font-weight: 800; color: var(--isl-dark); display: flex; justify-content: space-between; align-items: baseline; }
+.island h3 span { font-size: 14px; color: var(--ink-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+.isl-play { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; color: inherit; text-align: left; }
+.isl-play svg { width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--isl); fill: #fff; padding: 6px 5px 6px 7px; box-shadow: 0 3px 0 var(--isl-dark); }
+.isl-play:active svg { transform: translateY(2px); box-shadow: 0 1px 0 var(--isl-dark); }
+.bubbles { display: flex; flex-wrap: wrap; gap: 8px; }
+.bub { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-letter); font-weight: 700;
+  font-size: 26px; position: relative; background: #fff; color: hsl(var(--h) 50% 38%); border: 3px solid hsl(var(--h) 60% 82%); }
+.bub.shape { font-size: 22px; }
+.bub.s1, .bub.s2, .bub.s3 { background: hsl(var(--h) 85% 92%); color: hsl(var(--h) 55% 32%); border: 3px solid hsl(var(--h) 70% 72%); }
+.bub.s4, .bub.s5 { background: hsl(var(--h) 80% 78%); color: hsl(var(--h) 60% 22%); border: 3px solid hsl(var(--h) 65% 55%); }
+.bub.s6 { background: #FFE07A; color: #6B4A00; border: 3px solid var(--gold); }
+.bub.next { animation: bob 1.4s ease-in-out infinite; box-shadow: 0 0 0 5px rgba(255, 99, 71, .35); }
+.bub.due::after { content: ""; position: absolute; top: -3px; right: -3px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--grape); border: 2px solid #fff; }
+.bub .stk { position: absolute; bottom: -8px; right: -10px; font-size: 20px; line-height: 1; }
+.bub.locked { opacity: .45; }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+
+/* ---------- Play ---------- */
+#play { gap: 8px; }
+.play-top { display: flex; align-items: center; gap: 12px; padding-block: 10px 0; }
+.play-top.lefty { flex-direction: row-reverse; }
+.dots { flex: 1; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; min-width: 0; }
+.dot { width: 22px; height: 22px; border-radius: 50%; background: var(--paper); border: 3px solid var(--sky-deep); display: grid; place-items: center; font-size: 13px; }
+.dot.now { border-color: var(--tomato); animation: bob 1.2s ease-in-out infinite; }
+.dot.done { background: var(--sun); border-color: var(--gold); }
+.dot.done3 { background: var(--tomato); border-color: #C9432B; }
+.board-wrap { flex: 1; min-height: 0; position: relative; padding-bottom: 12px; display: flex; }
+.board { flex: 1; position: relative; background: var(--paper); border-radius: 30px; box-shadow: 0 10px 0 var(--sky-deep); overflow: hidden; touch-action: none; }
+.board canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+#inkC.glow { filter: drop-shadow(0 0 10px rgba(255, 194, 61, .95)); }
+.model-card { position: absolute; top: 14px; left: 14px; width: 22%; aspect-ratio: 1; max-width: 100%; background: #FFF7DE; border-radius: 20px; border: 3px solid var(--sun); }
+.model-card canvas { position: static; width: 100%; height: 100%; }
+.lefty-board .model-card { left: auto; right: 14px; }
+#doneBtn { position: absolute; right: 18px; bottom: 30px; width: 90px; height: 90px; border-radius: 50%; background: var(--leaf); color: #fff;
+  box-shadow: 0 7px 0 #1A7F4D; display: grid; place-items: center; }
+#doneBtn svg { width: 54px; height: 54px; }
+.lefty-board #doneBtn { right: auto; left: 18px; }
+.bubble { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 22px;
+  padding: 8px 20px; font-size: clamp(17px, 2.2vw, 24px); font-weight: 700; max-width: 90%; text-align: center; pointer-events: none;
+  transition: opacity .3s; }
+
+/* ---------- Overlays ---------- */
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+.overlay { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(29, 43, 79, .28);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.cele { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.stars { display: flex; gap: 10px; }
+.star { width: clamp(64px, 10vw, 110px); height: clamp(64px, 10vw, 110px); }
+.star path { fill: #E3E8F0; stroke: #fff; stroke-width: 3; }
+.star.on path { fill: var(--sun); stroke: var(--gold); }
+.star.pop { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes pop { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1) rotate(0); } }
+.cele h2 { margin: 0; font-size: clamp(34px, 6vw, 64px); color: #fff; text-shadow: 0 4px 0 rgba(29, 43, 79, .35); line-height: 1; }
+.cele .pip-wrap { width: clamp(120px, 18vw, 200px); }
+.sticker-pop { position: fixed; z-index: 60; font-size: 140px; line-height: 1; pointer-events: none;
+  filter: drop-shadow(0 0 0 #fff) drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 6px rgba(0,0,0,.2)); }
+.pip-wrap svg { width: 100%; height: auto; display: block; overflow: visible; }
+.pip-wrap.dance svg { animation: dance .5s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+.pip-wrap.wiggle svg { animation: wig .25s ease-in-out 4 alternate; transform-origin: 50% 90%; }
+.pip-wrap.sleep svg { animation: breathe 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes dance { from { transform: rotate(-8deg) translateY(0); } to { transform: rotate(8deg) translateY(-14px); } }
+@keyframes wig { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes breathe { 50% { transform: scale(1.04, .97); } }
+.card { background: var(--paper); border-radius: 30px; padding: 24px 28px; box-shadow: 0 10px 0 var(--sky-deep); max-width: min(560px, 100%);
+  text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.card h2 { margin: 0; font-size: clamp(26px, 4vw, 40px); line-height: 1.05; }
+.card p { margin: 0; font-size: 19px; color: var(--ink-soft); font-weight: 600; }
+.grip { font-size: 90px; line-height: 1; animation: pinch 1s ease-in-out infinite alternate; }
+@keyframes pinch { to { transform: scale(.88) rotate(-6deg); } }
+.thenNow { display: flex; gap: 14px; }
+.thenNow figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 700; }
+.thenNow canvas { width: 150px; height: 150px; background: #fff; border-radius: 18px; border: 3px solid var(--sky-deep); }
+
+/* ---------- Sticker book ---------- */
+#book .page { flex: 1; min-height: 0; margin-block: 8px 16px; border-radius: 30px; position: relative; overflow: hidden;
+  background: #FFF9E8 radial-gradient(circle at 1px 1px, rgba(29,43,79,.12) 1.5px, transparent 2px) 0 0 / 28px 28px;
+  box-shadow: 0 10px 0 var(--sky-deep); touch-action: none; }
+.stk-item { position: absolute; font-size: clamp(54px, 7vw, 80px); line-height: 1; cursor: grab; touch-action: none; transform: translate(-50%, -50%);
+  filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 4px 4px rgba(0,0,0,.18)); }
+.stk-item.lift { transform: translate(-50%, -50%) scale(1.15) rotate(-6deg); z-index: 5; }
+.empty-book { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--ink-soft); font-size: 22px; font-weight: 700; padding: 20px; }
+
+/* ---------- Parent area ---------- */
+#parent { background: #F4F7FA; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; overflow-y: auto; display: block; }
+#parent .wrap { max-width: 980px; margin: 0 auto; padding-block: 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+#parent h1 { font-family: var(--f-display); font-size: 30px; margin: 0; flex: 1; }
+#parent h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin: 0 0 10px; }
+.p-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab { padding: 8px 16px; border-radius: 10px; background: #E4EAF2; font-weight: 600; font-size: 15px; }
+.tab[aria-selected="true"] { background: var(--ink); color: #fff; }
+.panel { background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 1px 3px rgba(29,43,79,.1); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--ink-soft); margin-bottom: 12px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+.pcell { aspect-ratio: 1; border-radius: 10px; font-family: var(--f-letter); font-weight: 700; font-size: 22px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; line-height: 1; position: relative; }
+.pcell small { font-family: system-ui, sans-serif; font-size: 10px; font-weight: 600; opacity: .75; margin-top: 3px; }
+.pcell[aria-pressed="true"] { outline: 3px solid var(--grape); outline-offset: 2px; }
+.detail { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; margin-top: 16px; padding-top: 16px; border-top: 1px solid #E4EAF2; }
+.detail .thumbs { display: flex; gap: 10px; }
+.detail figure { margin: 0; text-align: center; font-size: 12px; color: var(--ink-soft); }
+.detail canvas { width: 130px; height: 130px; border: 1px solid #D9E1EC; border-radius: 12px; background: #fff; display: block; margin-bottom: 4px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 14px; margin: 0; }
+.kv dt { color: var(--ink-soft); }
+.kv dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.row-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.sbtn { padding: 8px 14px; border-radius: 10px; background: #E4EAF2; font-weight: 600; font-size: 14px; }
+.sbtn.primary { background: var(--ink); color: #fff; }
+.sbtn.danger { background: #FDE3DE; color: #B0301A; }
+.form { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 14px 18px; align-items: center; font-size: 15px; }
+.form label { font-weight: 600; }
+.form .hint { grid-column: 2; font-size: 13px; color: var(--ink-soft); margin-top: -8px; }
+.form input[type=text], .form select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid #C9D3E1; background: #fff; max-width: 320px; width: 100%; }
+.seg { display: inline-flex; background: #E4EAF2; border-radius: 10px; padding: 3px; flex-wrap: wrap; }
+.seg button { padding: 6px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.stat-row { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 14px; }
+.stat b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; font-family: var(--f-display); }
+.stat span { font-size: 13px; color: var(--ink-soft); }
+.note { font-size: 13px; color: var(--ink-soft); line-height: 1.5; max-width: 65ch; }
+ul.cheers { list-style: none; padding: 0; margin: 10px 0; display: flex; flex-direction: column; gap: 6px; }
+ul.cheers li { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+#gate .card { gap: 16px; }
+.gate-q { font-size: 34px; font-weight: 800; }
+.gate-opts { display: flex; gap: 12px; }
+.gate-opts button { width: 76px; height: 64px; border-radius: 16px; background: #E4EAF2; font-size: 26px; font-weight: 800; }
+@media (max-width: 640px) {
+  .detail { grid-template-columns: 1fr; }
+  .form { grid-template-columns: 1fr; }
+  .form .hint { grid-column: 1; }
+  .round-btn { width: 52px; height: 52px; }
+  .model-card { width: 30%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+</style>
+
+<canvas id="fx"></canvas>
+
+<!-- MAP -->
+<section class="screen" id="map" aria-label="Adventure map">
+  <div class="map-top">
+    <div class="hello" id="hello">Hello!<small>Let's draw some letters</small></div>
+    <div class="counter" title="Stars"><span class="ico">⭐</span><span id="starCount">0</span></div>
+    <button class="counter" id="bookBtn" title="Sticker book"><span class="ico">📒</span><span id="stkCount">0</span></button>
+    <button class="round-btn" id="lock" aria-label="Grown-ups: press and hold">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <svg class="ring" viewBox="0 0 48 48" style="width:48px;height:48px"><circle cx="24" cy="24" r="21" fill="none" stroke="#7A5CFA" stroke-width="4" stroke-dasharray="132" stroke-dashoffset="132" id="lockRing" transform="rotate(-90 24 24)"/></svg>
+    </button>
+  </div>
+  <div class="map-hero">
+    <div class="pip-wrap" id="mapPip"></div>
+    <div class="cta">
+      <button class="big-btn" id="playBtn">Let's write!</button>
+      <div class="nap" id="napNote" hidden></div>
+      <div class="chips">
+        <button class="chip" id="nameBtn" hidden>✏️ My name</button>
+        <button class="chip" id="mysteryBtn">🔮 Mystery letters</button>
+      </div>
+    </div>
+  </div>
+  <div class="islands" id="islands"></div>
+</section>
+
+<!-- PLAY -->
+<section class="screen" id="play" hidden aria-label="Writing">
+  <div class="play-top" id="playTop">
+    <button class="round-btn" id="homeBtn" aria-label="Back to the map">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1D2B4F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>
+    </button>
+    <div class="dots" id="dots"></div>
+    <div class="counter" id="playStk"><span class="ico">📒</span><span id="playStkCount">0</span></div>
+    <button class="round-btn" id="sayBtn" aria-label="Say it again">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#7A5CFA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#E6DFFF"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+    </button>
+    <button class="round-btn" id="eraseBtn" aria-label="Clear and try again">
+      <svg viewBox="0 0 40 40"><ellipse cx="14" cy="9" rx="4" ry="9" fill="#FFD3DC" stroke="#E07A93" stroke-width="2"/><ellipse cx="26" cy="9" rx="4" ry="9" fill="#FFD3DC" stroke="#E07A93" stroke-width="2"/><circle cx="20" cy="25" r="12" fill="#fff" stroke="#E07A93" stroke-width="2"/><circle cx="16" cy="23" r="1.8" fill="#1D2B4F"/><circle cx="24" cy="23" r="1.8" fill="#1D2B4F"/><ellipse cx="20" cy="28" rx="2.2" ry="1.6" fill="#FF8FAB"/></svg>
+    </button>
+  </div>
+  <div class="board-wrap">
+    <div class="board" id="board">
+      <canvas id="guideC"></canvas>
+      <canvas id="inkC"></canvas>
+      <div class="model-card" id="modelCard" hidden><canvas id="modelC"></canvas></div>
+      <button id="doneBtn" hidden aria-label="I'm done">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </button>
+      <div class="bubble" id="bubble" style="opacity:0"></div>
+    </div>
+  </div>
+</section>
+
+<!-- STICKER BOOK -->
+<section class="screen" id="book" hidden aria-label="Sticker book">
+  <div class="play-top">
+    <button class="round-btn" id="bookHome" aria-label="Back to the map">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1D2B4F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>
+    </button>
+    <div class="hello" style="font-size:clamp(22px,3vw,34px);font-weight:800;flex:1">My sticker book</div>
+    <div class="counter"><span class="ico">📒</span><span id="bookCount">0</span></div>
+  </div>
+  <div class="page" id="bookPage"></div>
+</section>
+
+<!-- PARENT -->
+<section class="screen" id="parent" hidden aria-label="Grown-ups">
+  <div class="wrap">
+    <div class="p-head">
+      <h1>Grown-ups</h1>
+      <button class="sbtn primary" id="parentClose">Back to the app</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="progress" aria-selected="true">Progress</button>
+      <button class="tab" role="tab" data-tab="settings" aria-selected="false">Settings</button>
+      <button class="tab" role="tab" data-tab="sounds" aria-selected="false">Cheer sounds</button>
+      <button class="tab" role="tab" data-tab="about" aria-selected="false">How it works</button>
+    </div>
+    <div class="panel" data-panel="progress">
+      <div class="stat-row" id="pStats"></div>
+      <h2>Every character</h2>
+      <div class="legend">
+        <span><i style="background:#EEF2F7;border:1px dashed #CBD3E1"></i>Not started</span>
+        <span><i style="background:hsl(205 85% 90%)"></i>Tracing (stages 1–3)</span>
+        <span><i style="background:hsl(205 80% 74%)"></i>Dots / copying (4–5)</span>
+        <span><i style="background:#FFE07A"></i>From memory (6)</span>
+        <span><i style="background:#FFC23D"></i>Mastered</span>
+      </div>
+      <div class="pgrid" id="pGrid"></div>
+      <div id="pDetail"></div>
+    </div>
+    <div class="panel" data-panel="settings" hidden>
+      <div class="form">
+        <label for="sName">Child's name</label><input type="text" id="sName" maxlength="14" autocomplete="off">
+        <div class="hint">Used for greetings and the "My name" game.</div>
+        <label>Age</label><div class="seg" id="sAge"></div>
+        <div class="hint">Younger ages get a wider "close enough" band and extra room on diagonal strokes.</div>
+        <label>Session length</label><div class="seg" id="sLen"></div>
+        <label>Break after a session</label><div class="seg" id="sCool"></div>
+        <div class="hint">Off by default, so your child can keep playing. With 30 min, Pip naps after each round and the play buttons wait.</div>
+        <label for="sWorld">Start at</label><select id="sWorld"></select>
+        <label>Writing hand</label><div class="seg" id="sHand"></div>
+        <label>Pencil only</label><div class="seg" id="sPen"></div>
+        <div class="hint">"Auto" ignores fingers and palms as soon as an Apple Pencil or stylus is used.</div>
+        <label>Voice and sounds</label><div class="seg" id="sSound"></div>
+      </div>
+      <div class="row-btns" style="margin-top:20px">
+        <button class="sbtn" id="wakeBtn">Wake Pip now</button>
+        <button class="sbtn danger" id="resetBtn">Reset all progress…</button>
+        <button class="sbtn danger" id="resetConfirm" hidden>Yes, erase everything</button>
+      </div>
+      <p class="note" style="margin-top:14px">Progress is saved in this browser on this device only. Nothing is sent anywhere.</p>
+    </div>
+    <div class="panel" data-panel="sounds" hidden>
+      <h2>Your own cheers</h2>
+      <p class="note">Record short cheers on your phone ("Yay! You did it!", "Super star!") from family or friends, then add the audio files here. Familiar voices make the celebration land. When none are added, Pip uses a synthesised voice.</p>
+      <div class="row-btns"><label class="sbtn primary" for="cheerFile" style="cursor:pointer">Add cheer recordings</label>
+        <input type="file" id="cheerFile" accept="audio/*" multiple hidden></div>
+      <ul class="cheers" id="cheerList"></ul>
+      <h2 style="margin-top:20px">Handwriting model</h2>
+      <p class="note" id="modelNote"></p>
+      <div class="row-btns"><label class="sbtn" for="modelFile" style="cursor:pointer">Load a trained model.json</label>
+        <input type="file" id="modelFile" accept=".json,application/json" hidden></div>
+    </div>
+    <div class="panel note" data-panel="about" hidden style="font-size:15px;color:var(--ink)">
+      <p><b>Each character climbs a 6-step ladder.</b> 1 Watch and trace · 2 Trace · 3 Trace faded · 4 Dot to dot · 5 Copy · 6 From memory. Help is removed only when your child is succeeding (2 good tries at stage 1, then 3 of the last 4), and comes back quietly after two weak tries in a row.</p>
+      <p><b>How writing is checked.</b> Stages 1–4 check every stroke the moment the pencil lifts: did it cover the path and stay near it. Direction, starting point and stroke order don't matter, and a stroke drawn in several pieces still counts. The arrows and numbered dots are only hints. The "close enough" band shrinks from 15% to 7% of letter height as the ladder goes up. Stages 5–6 also use a small neural network that recognises the character, so a letter written off the guide but clearly right still counts.</p>
+      <p><b>Mastered characters come back</b> after 1, 3, 7, 14 and 30 days as warm-ups and reviews (purple dot on the map).</p>
+      <p><b>Tips.</b> A chunky silicone grip on the Apple Pencil helps small hands. Keep sessions short. Once a character reaches stage 5, practise it on paper with crayons too.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Overlays -->
+<div class="overlay" id="gate" hidden>
+  <div class="card">
+    <h2>Grown-ups only</h2>
+    <div class="gate-q" id="gateQ"></div>
+    <div class="gate-opts" id="gateOpts"></div>
+    <button class="sbtn" id="gateCancel">Cancel</button>
+  </div>
+</div>
+<div class="overlay" id="celeO" hidden></div>
+<div class="overlay" id="msgO" hidden></div>
+
+<script>
+/*@GLYPHS@*/
+</script>
+<script>
+/*@RASTER@*/
+</script>
+<script>
+/*@MODEL@*/
+</script>
+<script>
+(() => {
+'use strict';
+const { GLYPHS, WORLDS, CLASSES, EQUIV } = window.LL_GLYPHS;
+const byId = Object.fromEntries(GLYPHS.map(g => [g.id, g]));
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const now = () => Date.now();
+const DAY = 864e5;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= Storage ================= */
+const KEY = 'littleLetters.v1';
+const defaults = () => ({
+  settings: { name: '', age: 4, sessionLen: 8, cooldownMin: 0, lefty: false, sound: true, startWorld: 0, penOnly: 'auto', v: 2 },
+  progress: {}, stars: 0, stickers: {}, stickerPos: {}, lastSessionEnd: 0, lastThenNow: 0, sessions: 0,
+});
+let S = defaults();
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) {
+    const v = JSON.parse(raw);
+    S = { ...defaults(), ...v, settings: { ...defaults().settings, ...(v.settings || {}) } };
+    // v1 defaulted to a 30-minute nap after each session; the default is now no break.
+    if (!v.settings || v.settings.v !== 2) { S.settings.cooldownMin = 0; S.settings.v = 2; S.lastSessionEnd = 0; }
+  }
+} catch (e) {}
+if (S.settings.cooldownMin !== 0 && S.settings.cooldownMin !== 30) S.settings.cooldownMin = 30;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const prog = id => S.progress[id] || (S.progress[id] = { stage: 1, ema: 0, recent: [], fails: {}, attempts: 0, mastered: false, box: 0, next: 0, first: null, best: null, bestScore: 0, started: 0 });
+
+/* ================= Audio ================= */
+let AC = null, master = null;
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .55; master.connect(AC.destination); } catch (e) { return null; } }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(freq, t0, dur, type = 'sine', vol = .3) {
+  if (!S.settings.sound || !audio()) return;
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, AC.currentTime + t0);
+  g.gain.linearRampToValueAtTime(vol, AC.currentTime + t0 + .015);
+  g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + t0 + dur);
+  o.connect(g); g.connect(master); o.start(AC.currentTime + t0); o.stop(AC.currentTime + t0 + dur + .05);
+}
+const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
+const SFX = {
+  stroke(i) { const n = [72, 76, 79, 84, 86, 88][i % 6]; tone(NOTE(n), 0, .35, 'triangle', .28); tone(NOTE(n + 12), .02, .25, 'sine', .1); },
+  soft() { tone(NOTE(67), 0, .3, 'triangle', .22); tone(NOTE(72), .12, .45, 'triangle', .22); },
+  oops() { tone(NOTE(64), 0, .18, 'sine', .15); tone(NOTE(62), .14, .3, 'sine', .12); },
+  rise() { [72, 76, 79, 84].forEach((n, i) => tone(NOTE(n), i * .09, .4, 'triangle', .26)); },
+  fanfare() { [[67, 0], [72, .12], [76, .24], [79, .36], [84, .52], [79, .7], [84, .82]].forEach(([n, t]) => { tone(NOTE(n), t, .5, 'square', .09); tone(NOTE(n), t, .55, 'triangle', .2); }); tone(NOTE(48), .52, 1.1, 'triangle', .2); },
+  pop() { tone(NOTE(84), 0, .12, 'sine', .25); tone(NOTE(91), .05, .12, 'sine', .15); },
+  boom() { if (!S.settings.sound || !audio()) return; const len = AC.sampleRate * .4, b = AC.createBuffer(1, len, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); const s = AC.createBufferSource(), g = AC.createGain(), f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1400; g.gain.value = .35; s.buffer = b; s.connect(f); f.connect(g); g.connect(master); s.start(); },
+  yawn() { if (!S.settings.sound || !audio()) return; const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(520, AC.currentTime); o.frequency.exponentialRampToValueAtTime(180, AC.currentTime + 1.1); g.gain.setValueAtTime(.18, AC.currentTime); g.gain.linearRampToValueAtTime(0, AC.currentTime + 1.2); o.connect(g); g.connect(master); o.start(); o.stop(AC.currentTime + 1.25); },
+};
+
+/* Speech */
+let voice = null;
+function pickVoice() {
+  try {
+    const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+    voice = vs.find(v => /samantha|karen|moira|tessa|veena|rishi|google uk english female|google us english/i.test(v.name)) || vs.find(v => /en-IN/i.test(v.lang)) || vs[0] || null;
+  } catch (e) {}
+}
+try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
+function say(text, { pitch = 1.15, rate = .92, kid = false } = {}) {
+  if (!S.settings.sound) return Promise.resolve();
+  return new Promise(res => {
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      if (voice) u.voice = voice;
+      u.pitch = kid ? 1.8 : pitch; u.rate = kid ? 1.1 : rate; u.volume = 1;
+      let done = false; const fin = () => { if (!done) { done = true; res(); } };
+      u.onend = fin; u.onerror = fin; setTimeout(fin, 900 + text.length * 85);
+      speechSynthesis.speak(u);
+    } catch (e) { res(); }
+  });
+}
+
+/* Cheer recordings (IndexedDB) */
+let cheerBuffers = [];
+const idb = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => { try { const r = indexedDB.open('littleLetters', 1); r.onupgradeneeded = () => r.result.createObjectStore('cheers', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }));
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction('cheers', mode); const st = t.objectStore('cheers'); const r = fn(st); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }); };
+  return { all: () => tx('readonly', s => s.getAll()), put: v => tx('readwrite', s => s.put(v)), del: id => tx('readwrite', s => s.delete(id)) };
+})();
+async function loadCheers() {
+  try { const list = await idb.all(); cheerBuffers = list || []; } catch (e) { cheerBuffers = []; }
+  return cheerBuffers;
+}
+async function playCheer() {
+  if (!S.settings.sound) return;
+  if (cheerBuffers.length && audio()) {
+    const c = cheerBuffers[Math.floor(Math.random() * cheerBuffers.length)];
+    try {
+      const buf = await AC.decodeAudioData(c.data.slice(0));
+      const s = AC.createBufferSource(); s.buffer = buf; const g = AC.createGain(); g.gain.value = 1.6; s.connect(g); g.connect(AC.destination); s.start();
+      return;
+    } catch (e) {}
+  }
+  const lines = ['Yay! You did it!', 'Super star!', 'Wow! Amazing!', 'Hooray!', 'You are awesome!', 'Woo hoo! Great job!'];
+  say(lines[Math.floor(Math.random() * lines.length)], { kid: true });
+}
+
+/* ================= Pip (mascot) ================= */
+const PIP_SVG = `<svg viewBox="0 0 140 100" aria-hidden="true"><ellipse cx="70" cy="94" rx="58" ry="5" fill="rgba(29,43,79,.12)"/>
+<path d="M14 88 Q12 76 30 74 L104 70 Q118 68 122 54 Q126 40 116 34 L112 33 Q104 52 98 60 L34 64 Q8 66 14 88Z" fill="#9BE36B" stroke="#4F9E2E" stroke-width="3" stroke-linejoin="round"/>
+<path d="M16 86 Q60 92 110 80 Q122 76 124 62" fill="none" stroke="#4F9E2E" stroke-width="3" stroke-linecap="round"/>
+<circle cx="62" cy="46" r="30" fill="#FFC23D" stroke="#E08A00" stroke-width="3"/>
+<path d="M62 46 m0 0 a4 4 0 0 1 8 0 a8 8 0 0 1 -16 2 a12 12 0 0 1 22 -4 a17 17 0 0 1 -26 14 a22 22 0 0 1 20 -34" fill="none" stroke="#FF6347" stroke-width="4" stroke-linecap="round"/>
+<path d="M108 36 Q106 18 102 10" stroke="#4F9E2E" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M116 36 Q120 18 124 12" stroke="#4F9E2E" stroke-width="3" fill="none" stroke-linecap="round"/>
+<g class="eyes"><circle cx="101" cy="9" r="7" fill="#fff" stroke="#1D2B4F" stroke-width="2"/><circle cx="125" cy="11" r="7" fill="#fff" stroke="#1D2B4F" stroke-width="2"/><circle cx="103" cy="10" r="3.2" fill="#1D2B4F"/><circle cx="127" cy="12" r="3.2" fill="#1D2B4F"/></g>
+<path d="M110 50 Q115 55 120 49" fill="none" stroke="#1D2B4F" stroke-width="2.5" stroke-linecap="round"/><circle cx="106" cy="47" r="3" fill="#FF9AA8" opacity=".7"/></svg>`;
+const PIP_SLEEP = PIP_SVG.replace(/<g class="eyes">[\s\S]*?<\/g>/, '<g><path d="M95 10 Q101 14 107 10" stroke="#1D2B4F" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M119 12 Q125 16 131 12" stroke="#1D2B4F" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>').replace('M110 50 Q115 55 120 49', 'M112 51 Q115 53 118 51');
+const pipImg = new Image(); pipImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(PIP_SVG.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="200" '));
+const putPip = (el, mood = '') => { el.innerHTML = mood === 'sleep' ? PIP_SLEEP : PIP_SVG; el.className = 'pip-wrap ' + mood; };
+
+/* ================= Screens ================= */
+const screens = ['map', 'play', 'book', 'parent'];
+function show(id) { screens.forEach(s => { $('#' + s).hidden = s !== id; }); if (id === 'play') requestAnimationFrame(layoutBoard); }
+
+/* ================= Particles (fx canvas) ================= */
+const fx = $('#fx'), fxc = fx.getContext('2d');
+let parts = [], fxRun = false;
+function fxSize() { const d = devicePixelRatio || 1; fx.width = innerWidth * d; fx.height = innerHeight * d; fxc.setTransform(d, 0, 0, d, 0, 0); }
+const COLORS = ['#FF6347', '#FFC23D', '#7A5CFA', '#27AE6B', '#33B5E5', '#FF8FAB'];
+function burst(x, y, n, kind = 'confetti', spread = 1) {
+  if (REDUCED) n = Math.ceil(n / 4);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, sp = (kind === 'spark' ? 3 + Math.random() * 6 : 4 + Math.random() * 9) * spread;
+    parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (kind === 'confetti' ? 6 : 0), rot: Math.random() * 6, vr: (Math.random() - .5) * .4,
+      life: kind === 'spark' ? 40 + Math.random() * 20 : 90 + Math.random() * 40, max: 0, kind, size: kind === 'spark' ? 3 + Math.random() * 4 : 8 + Math.random() * 8,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)] });
+  }
+  parts.forEach(p => { if (!p.max) p.max = p.life; });
+  if (!fxRun) { fxRun = true; requestAnimationFrame(fxLoop); }
+}
+function starPath(c, x, y, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); }
+function fxLoop() {
+  fxc.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter(p => p.life > 0);
+  parts.forEach(p => {
+    p.life--; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+    if (p.kind === 'confetti') { p.vy += .25; p.vx *= .985; } else { p.vy += .08; p.vx *= .96; p.vy *= .96; }
+    fxc.save(); fxc.globalAlpha = Math.min(1, p.life / 25); fxc.translate(p.x, p.y); fxc.rotate(p.rot); fxc.fillStyle = p.color;
+    if (p.kind === 'confetti') fxc.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+    else if (p.kind === 'star') { starPath(fxc, 0, 0, p.size); fxc.fill(); }
+    else { fxc.beginPath(); fxc.arc(0, 0, Math.max(0, p.size * (p.life / p.max)), 0, 7); fxc.fill(); }
+    fxc.restore();
+  });
+  if (parts.length) requestAnimationFrame(fxLoop); else { fxRun = false; fxc.clearRect(0, 0, innerWidth, innerHeight); }
+}
+async function fireworks(k = 4) {
+  for (let i = 0; i < k; i++) {
+    const x = innerWidth * (.15 + Math.random() * .7), y = innerHeight * (.15 + Math.random() * .35);
+    burst(x, y, 46, 'spark', 1.1); burst(x, y, 10, 'star', .7); SFX.boom(); await sleep(300);
+  }
+}
+
+/* ================= Board geometry ================= */
+const board = $('#board'), guideC = $('#guideC'), inkC = $('#inkC'), gctx = guideC.getContext('2d'), ictx = inkC.getContext('2d', { desynchronized: true }) || inkC.getContext('2d');
+let BW = 0, BH = 0, U = 100, OX = 0, TOP = 0;   // board px size, unit (line height) px, glyph origin
+function layoutBoard() {
+  const r = board.getBoundingClientRect(); if (!r.width) return;
+  BW = r.width; BH = r.height; const d = devicePixelRatio || 1;
+  [guideC, inkC].forEach(c => { c.width = BW * d; c.height = BH * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); });
+  if (cur.g) placeGlyph(cur.g);
+  drawGuide(); renderInk();
+}
+function placeGlyph(g) {
+  const hasDesc = g.bounds.y1 > 1.05;
+  U = BH * (hasDesc ? .56 : .6);
+  if (g.isShape) U = BH * .62;
+  const maxW = BW * (cur.stage >= 5 ? .55 : .7);
+  if (g.bounds.w * U > maxW) U = maxW / g.bounds.w;
+  TOP = BH * (hasDesc ? .1 : .17);
+  if (g.isShape) TOP = (BH - U) / 2;
+  const shiftX = cur.stage === 5 ? (S.settings.lefty ? -BW * .1 : BW * .1) : 0;
+  OX = (BW - g.bounds.w * U) / 2 - g.bounds.x0 * U + shiftX;
+}
+const P = ([x, y]) => [OX + x * U, TOP + y * U];
+const refPx = s => s.map(P);
+
+/* ================= Geometry & scoring ================= */
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const pathLen = p => { let l = 0; for (let i = 1; i < p.length; i++) l += dist(p[i - 1], p[i]); return l; };
+function resample(p, n) {
+  if (p.length < 2) return Array.from({ length: n }, () => p[0] || [0, 0]);
+  const L = pathLen(p), step = L / (n - 1) || 1e-6, out = [p[0]]; let acc = 0, prev = p[0];
+  for (let i = 1; i < p.length && out.length < n; i++) {
+    let q = p[i], d = dist(prev, q);
+    while (acc + d >= step && out.length < n) { const t = (step - acc) / d; const np = [prev[0] + t * (q[0] - prev[0]), prev[1] + t * (q[1] - prev[1])]; out.push(np); prev = np; d = dist(prev, q); acc = 0; }
+    acc += d; prev = q;
+  }
+  while (out.length < n) out.push(p[p.length - 1]);
+  return out;
+}
+const minD = (pt, set) => { let m = 1e9; for (const q of set) { const d = (pt[0] - q[0]) ** 2 + (pt[1] - q[1]) ** 2; if (d < m) m = d; } return Math.sqrt(m); };
+const isDotStroke = s => pathLen(s) < 2;
+function strokeTol(refPts, stage) {
+  const base = [0, .15, .12, .10, .09, .08, .07][stage];
+  const age = { 3: 1.25, 4: 1.1, 5: 1, 6: .9 }[S.settings.age] || 1;
+  const a = refPts[0], b = refPts[refPts.length - 1];
+  const ang = Math.abs(Math.atan2(b[1] - a[1], b[0] - a[0])) % (Math.PI / 2);
+  const diag = pathLen(refPts) > .3 * U && ang > .35 && ang < 1.22 && dist(a, b) > .8 * pathLen(refPts);
+  return base * U * age * (diag && S.settings.age < 5 ? 1.3 : 1);
+}
+// Score a child stroke (px) against a reference polyline (px). Returns metrics and score 0..1.
+function scoreStroke(user, ref, r) {
+  if (isDotStroke(ref)) {
+    const c = user.reduce((a, p) => [a[0] + p[0] / user.length, a[1] + p[1] / user.length], [0, 0]);
+    const d = dist(c, ref[0]), small = pathLen(user) < 1.2 * U * .25;
+    const s = d <= 2 * r ? 1 : Math.max(0, 1 - (d - 2 * r) / (2 * r));
+    return { score: small ? s : s * .6, C: s, Pr: s, D: 1, B: 1, rev: false, d };
+  }
+  const R = resample(ref, 48), Ud = resample(user, 96), Us = resample(user, 48);
+  const C = R.filter(p => minD(p, Ud) <= r).length / R.length;
+  const Rd = resample(ref, 96);
+  const Pr = Us.filter(p => minD(p, Rd) <= r).length / Us.length;
+  // Shape match that ignores direction: compare in both directions, and for closed loops
+  // (O, 0, circle) also from every starting point around the loop.
+  const closed = dist(ref[0], ref[ref.length - 1]) < 1.5 * r && pathLen(ref) > 4 * r;
+  const meanD = (A, B2) => { let s = 0; for (let i = 0; i < 48; i++) s += dist(A[i], B2[i]); return s / 48; };
+  const Urev = Us.slice().reverse();
+  let best = Math.min(meanD(Us, R), meanD(Urev, R));
+  if (closed) {
+    const ring = resample(ref, 49).slice(0, 48);
+    for (let k = 3; k < 48; k += 3) {
+      const Rk = ring.slice(k).concat(ring.slice(0, k));
+      best = Math.min(best, meanD(Us, Rk), meanD(Urev, Rk));
+    }
+  }
+  const D = 1 - Math.min(1, best / (2.2 * r));
+  // Starting at either end is fine; loops can start anywhere.
+  const B = closed ? 1 : 1 - Math.min(1, Math.max(0, Math.min(dist(user[0], ref[0]), dist(user[0], ref[ref.length - 1])) - 1.2 * r) / (2 * r));
+  const lenRatio = pathLen(user) / Math.max(1, pathLen(ref));
+  let score = .35 * C + .30 * Pr + .25 * D + .10 * B;
+  if (lenRatio < .45) score *= .7;
+  return { score, C, Pr, D, B };
+}
+
+/* ================= Recogniser (CNN) ================= */
+let MODEL = null;
+function loadModel(json) {
+  try {
+    const T = {};
+    for (const [k, o] of Object.entries(json.tensors)) {
+      const bin = atob(o.data), q = new Int8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) q[i] = (bin.charCodeAt(i) << 24) >> 24;
+      const f = new Float32Array(q.length); for (let i = 0; i < q.length; i++) f[i] = q[i] * o.scale;
+      T[k] = { d: f, shape: o.shape };
+    }
+    MODEL = { T, classes: (json.classes || CLASSES.join('')).split(''), source: json.source || 'synthetic' };
+    return true;
+  } catch (e) { MODEL = null; return false; }
+}
+if (window.LL_MODEL) loadModel(window.LL_MODEL);
+function conv(x, H, W, C, w, b, F) {
+  const out = new Float32Array(H * W * F);
+  for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) {
+    const o = (y * W + xx) * F;
+    for (let f = 0; f < F; f++) out[o + f] = b[f];
+    for (let ky = 0; ky < 3; ky++) { const yy = y + ky - 1; if (yy < 0 || yy >= H) continue;
+      for (let kx = 0; kx < 3; kx++) { const xk = xx + kx - 1; if (xk < 0 || xk >= W) continue;
+        const k = ky * 3 + kx, ib = (yy * W + xk) * C;
+        for (let c = 0; c < C; c++) { const v = x[ib + c]; if (!v) continue; const wb = (k * C + c) * F; for (let f = 0; f < F; f++) out[o + f] += v * w[wb + f]; } } }
+    for (let f = 0; f < F; f++) if (out[o + f] < 0) out[o + f] = 0;
+  }
+  return out;
+}
+function pool(x, H, W, C) {
+  const h = H / 2, w = W / 2, out = new Float32Array(h * w * C);
+  for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) for (let c = 0; c < C; c++) {
+    let m = -1e9; for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) m = Math.max(m, x[((2 * y + dy) * W + 2 * xx + dx) * C + c]);
+    out[(y * w + xx) * C + c] = m;
+  }
+  return out;
+}
+function dense(x, w, b, N, relu) {
+  const out = new Float32Array(N); out.set(b);
+  for (let i = 0; i < x.length; i++) { const v = x[i]; if (!v) continue; const r = i * N; for (let j = 0; j < N; j++) out[j] += v * w[r + j]; }
+  if (relu) for (let j = 0; j < N; j++) if (out[j] < 0) out[j] = 0;
+  return out;
+}
+function recognise(strokes) {
+  if (!MODEL) return null;
+  const T = MODEL.T, img = rasterize(strokes, 2.2);
+  let a = conv(img, 28, 28, 1, T.c1w.d, T.c1b.d, 16); a = pool(a, 28, 28, 16);
+  a = conv(a, 14, 14, 16, T.c2w.d, T.c2b.d, 32); a = pool(a, 14, 14, 32);
+  a = dense(a, T.d1w.d, T.d1b.d, 64, true);
+  const lo = dense(a, T.d2w.d, T.d2b.d, MODEL.classes.length, false);
+  const m = Math.max(...lo); let s = 0; const p = Array.from(lo, v => { const e = Math.exp(v - m); s += e; return e; }).map(v => v / s);
+  return MODEL.classes.map((c, i) => [c, p[i]]).sort((a, b) => b[1] - a[1]);
+}
+function groupOf(ch) { const set = new Set([ch]); EQUIV.forEach(g => { if (g.includes(ch)) g.forEach(c => set.add(c)); }); return set; }
+
+/* ================= Guide drawing ================= */
+const hueOf = g => WORLDS[g.world].hue;
+function drawLines(c, ox, w, top, u, desc) {
+  c.save(); c.lineWidth = 2;
+  const line = (y, col, dash) => { c.setLineDash(dash); c.strokeStyle = col; c.beginPath(); c.moveTo(ox, y); c.lineTo(ox + w, y); c.stroke(); };
+  line(top, '#8EB6E8', []); line(top + u * .5, '#B9D2F2', [10, 10]); line(top + u, '#EF8A8A', []);
+  if (desc) line(top + u * 1.35, '#D7E5F7', [4, 10]);
+  c.restore();
+}
+function arrowAt(c, pts, col, size) {
+  const i = Math.floor(pts.length * .45), a = pts[i], b = pts[Math.min(pts.length - 1, i + 2)];
+  if (!a || !b || dist(a, b) < .5) return;
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  c.save(); c.translate(a[0], a[1]); c.rotate(ang); c.fillStyle = col;
+  c.beginPath(); c.moveTo(size, 0); c.lineTo(-size * .6, -size * .7); c.lineTo(-size * .2, 0); c.lineTo(-size * .6, size * .7); c.closePath(); c.fill(); c.restore();
+}
+function startDot(c, p, n, col, pulse) {
+  c.save(); c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 3;
+  const r = Math.max(14, U * .055) * (pulse ? 1.15 : 1);
+  c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = '#fff'; c.font = `800 ${Math.round(r * 1.25)}px ${getComputedStyle(document.body).getPropertyValue('--f-display')}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(String(n), p[0], p[1] + r * .08); c.restore();
+}
+function corners(pts) {
+  const out = [];
+  for (let i = 3; i < pts.length - 3; i++) {
+    const a = pts[i - 3], b = pts[i], c = pts[i + 3];
+    const v1 = Math.atan2(b[1] - a[1], b[0] - a[0]), v2 = Math.atan2(c[1] - b[1], c[0] - b[0]);
+    let d = Math.abs(v2 - v1); if (d > Math.PI) d = 2 * Math.PI - d;
+    if (d > .9 && !out.some(q => dist(q, b) < U * .15)) out.push(b);
+  }
+  return out;
+}
+function drawGuide() {
+  if (!BW) return;
+  gctx.clearRect(0, 0, BW, BH);
+  const g = cur.g; if (!g) return;
+  const stage = cur.stage, h = hueOf(g), p = prog(g.id);
+  const lx = BW * .06, lw = BW * .88;
+  if (!g.isShape) drawLines(gctx, lx, lw, TOP, U, g.bounds.y1 > 1.05);
+  if (stage >= 5) return;
+  const refs = g.strokes.map(refPx);
+  gctx.lineCap = 'round'; gctx.lineJoin = 'round';
+  refs.forEach((pts, i) => {
+    const done = cur.done.includes(i), weak = (p.fails[i] || 0) >= 3;
+    const st = weak && stage >= 3 ? 2 : stage;
+    if (isDotStroke(pts)) {
+      gctx.fillStyle = done ? '#FFE07A' : `hsl(${h} 80% ${st <= 2 ? 82 : 90}%)`;
+      gctx.beginPath(); gctx.arc(pts[0][0], pts[0][1], U * (st <= 2 ? .07 : .05), 0, 7); gctx.fill(); return;
+    }
+    if (st <= 3) {
+      gctx.strokeStyle = done ? '#FFF1C2' : `hsl(${h} 85% ${st === 1 ? 88 : st === 2 ? 91 : 95}%)`;
+      gctx.lineWidth = U * (st === 1 ? .16 : st === 2 ? .11 : .07);
+      gctx.beginPath(); pts.forEach((q, k) => k ? gctx.lineTo(q[0], q[1]) : gctx.moveTo(q[0], q[1])); gctx.stroke();
+      gctx.strokeStyle = `hsl(${h} 60% ${st === 3 ? 82 : 68}%)`; gctx.lineWidth = st === 1 ? 4 : 3; gctx.setLineDash(st === 1 ? [2, 14] : []);
+      if (st !== 3) { gctx.beginPath(); pts.forEach((q, k) => k ? gctx.lineTo(q[0], q[1]) : gctx.moveTo(q[0], q[1])); gctx.stroke(); }
+      gctx.setLineDash([]);
+      if (st <= 2 && !done) arrowAt(gctx, pts, `hsl(${h} 70% 45%)`, Math.max(14, U * .05));
+    } else {
+      const ks = [pts[pts.length - 1], ...corners(pts)];
+      ks.forEach(q => { gctx.fillStyle = `hsl(${h} 50% 70%)`; gctx.beginPath(); gctx.arc(q[0], q[1], Math.max(7, U * .022), 0, 7); gctx.fill(); });
+    }
+  });
+  // numbered start dots, next one pulses green
+  const nextIdx = g.strokes.findIndex((_, i) => !cur.done.includes(i));
+  refs.forEach((pts, i) => {
+    if (cur.done.includes(i) || isDotStroke(pts)) return;
+    startDot(gctx, pts[0], i + 1, i === nextIdx ? '#27AE6B' : `hsl(${h} 45% 60%)`, i === nextIdx);
+  });
+}
+function drawModelCard() {
+  const card = $('#modelCard'), c = $('#modelC');
+  card.hidden = cur.stage !== 5;
+  if (card.hidden) return;
+  const r = card.getBoundingClientRect(), d = devicePixelRatio || 1;
+  c.width = r.width * d; c.height = r.height * d;
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, r.width, r.height);
+  drawGlyphMini(x, cur.g, r.width, r.height, true);
+}
+function drawGlyphMini(x, g, w, h, lines, strokes, color) {
+  const u = Math.min(h * .62 / Math.max(1, g.bounds.y1 > 1.05 ? 1.35 : 1), w * .7 / Math.max(.2, g.bounds.w));
+  const top = (h - u * (g.bounds.y1 > 1.05 ? 1.35 : 1)) / 2 + (g.isShape ? 0 : 0);
+  const ox = (w - g.bounds.w * u) / 2 - g.bounds.x0 * u;
+  if (lines && !g.isShape) drawLines(x, w * .06, w * .88, top, u, g.bounds.y1 > 1.05);
+  x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = Math.max(4, u * .09); x.strokeStyle = color || '#1D2B4F';
+  (strokes || g.strokes).forEach(s => { x.beginPath(); s.forEach(([a, b], k) => { const X = ox + a * u, Y = top + b * u; k ? x.lineTo(X, Y) : x.moveTo(X, Y); }); if (s.length < 3) x.lineTo(ox + s[0][0] * u + .5, top + s[0][1] * u + .5); x.stroke(); });
+}
+
+/* ================= Ink ================= */
+let liveStroke = null, penSeen = false;
+const inkW = () => Math.max(12, U * .07);
+function renderInk() {
+  if (!BW) return;
+  ictx.clearRect(0, 0, BW, BH);
+  ictx.lineCap = 'round'; ictx.lineJoin = 'round';
+  cur.accepted.forEach(s => drawStroke(ictx, s.pts, cur.stage >= 5 ? null : '#F5A800'));
+  cur.free.forEach(s => drawStroke(ictx, s.pts, null));
+  cur.partial.forEach(s => drawStroke(ictx, s.pts, null));
+  cur.fading.forEach(s => { ictx.globalAlpha = s.alpha; drawStroke(ictx, s.pts, '#B7C2D6'); ictx.globalAlpha = 1; });
+  if (liveStroke) drawStroke(ictx, liveStroke.pts, null);
+}
+function drawStroke(c, pts, solid) {
+  if (!pts.length) return;
+  const w = inkW(); let len = 0;
+  if (pts.length === 1) { c.fillStyle = solid || `hsl(${hueOf(cur.g)} 85% 55%)`; c.beginPath(); c.arc(pts[0][0], pts[0][1], w / 2, 0, 7); c.fill(); return; }
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i]; len += dist(a, b);
+    c.strokeStyle = solid || `hsl(${(hueOf(cur.g) + len * .35) % 360} 85% 55%)`;
+    c.lineWidth = w * (.85 + .3 * (b[2] || .5));
+    c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+  }
+}
+function evPoint(e) { const r = inkC.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.pressure || .5, e.timeStamp]; }
+function acceptsPointer(e) {
+  if (e.pointerType === 'pen') { penSeen = true; return true; }
+  const mode = S.settings.penOnly;
+  if (mode === 'on') return false;
+  if (mode === 'auto' && penSeen && e.pointerType === 'touch') return false;
+  return true;
+}
+inkC.addEventListener('pointerdown', e => {
+  if (!cur.inputOn || liveStroke || !acceptsPointer(e)) return;
+  e.preventDefault(); audio();
+  inkC.setPointerCapture(e.pointerId);
+  liveStroke = { id: e.pointerId, pts: [evPoint(e)], t0: e.timeStamp };
+  clearTimeout(cur.freeTimer);
+  hideBubble();
+});
+inkC.addEventListener('pointermove', e => {
+  if (!liveStroke || e.pointerId !== liveStroke.id) return;
+  e.preventDefault();
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  const c = ictx; c.lineCap = 'round';
+  let len = pathLen(liveStroke.pts);
+  for (const ce of (evs.length ? evs : [e])) {
+    const p = evPoint(ce), a = liveStroke.pts[liveStroke.pts.length - 1];
+    if (dist(a, p) < 1.2) continue;
+    liveStroke.pts.push(p); len += dist(a, p);
+    c.strokeStyle = `hsl(${(hueOf(cur.g) + len * .35) % 360} 85% 55%)`; c.lineWidth = inkW() * (.85 + .3 * p[2]);
+    c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(p[0], p[1]); c.stroke();
+  }
+}, { passive: false });
+const endStroke = e => {
+  if (!liveStroke || e.pointerId !== liveStroke.id) return;
+  const s = liveStroke; liveStroke = null; s.t1 = e.timeStamp;
+  onStroke(s);
+};
+inkC.addEventListener('pointerup', endStroke);
+inkC.addEventListener('pointercancel', endStroke);
+['gesturestart', 'dblclick', 'contextmenu', 'selectstart'].forEach(t => board.addEventListener(t, e => e.preventDefault()));
+
+/* ================= Bubble / hints ================= */
+let bubbleT = 0;
+function bubble(text, ms = 2600) { const b = $('#bubble'); b.textContent = text; b.style.opacity = 1; clearTimeout(bubbleT); bubbleT = setTimeout(hideBubble, ms); }
+function hideBubble() { $('#bubble').style.opacity = 0; }
+async function flashPoint(p, color = '#27AE6B') {
+  for (let k = 0; k < 3; k++) {
+    ictx.save(); ictx.strokeStyle = color; ictx.lineWidth = 6; ictx.beginPath(); ictx.arc(p[0], p[1], U * .1 + k * 6, 0, 7); ictx.stroke(); ictx.restore();
+    await sleep(220); renderInk(); await sleep(120);
+  }
+}
+
+/* ================= Pip demo (crawls the path) ================= */
+async function pipCrawl(strokeIdxs, { speed = 1, highlight = null } = {}) {
+  const was = cur.inputOn; cur.inputOn = false;
+  const refs = cur.g.strokes.map(refPx);
+  const size = Math.max(60, U * .32);
+  for (const i of strokeIdxs) {
+    const pts = resample(refs[i], Math.max(12, Math.round(pathLen(refs[i]) / 6)));
+    if (isDotStroke(refs[i])) { burst(...toScreen(refs[i][0]), 10, 'spark', .5); SFX.pop(); await sleep(400); continue; }
+    const ms = Math.max(500, pathLen(refs[i]) / (U * .9 * speed) * 1000), t0 = performance.now();
+    await new Promise(res => {
+      const step = t => {
+        const k = Math.min(1, (t - t0) / ms), n = Math.max(1, Math.floor(k * (pts.length - 1)));
+        renderInk();
+        ictx.save(); ictx.lineCap = 'round'; ictx.lineJoin = 'round';
+        for (let j = 1; j <= n; j++) { ictx.strokeStyle = highlight || `hsl(${(j * 9) % 360} 90% 60%)`; ictx.lineWidth = inkW() * .8; ictx.beginPath(); ictx.moveTo(...pts[j - 1]); ictx.lineTo(...pts[j]); ictx.stroke(); }
+        const a = pts[Math.max(0, n - 1)], b = pts[n], ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        ictx.translate(b[0], b[1]); ictx.rotate(Math.abs(ang) > Math.PI / 2 ? ang + Math.PI : ang); if (Math.abs(ang) > Math.PI / 2) ictx.scale(-1, 1);
+        if (pipImg.complete) ictx.drawImage(pipImg, -size * .88, -size * .7, size, size * .714);
+        ictx.restore();
+        k < 1 ? requestAnimationFrame(step) : res();
+      };
+      requestAnimationFrame(step);
+    });
+    await sleep(200);
+  }
+  renderInk(); cur.inputOn = was;
+}
+const toScreen = p => { const r = board.getBoundingClientRect(); return [r.left + p[0], r.top + p[1]]; };
+
+/* ================= Session & attempt flow ================= */
+const cur = { g: null, stage: 1, done: [], accepted: [], free: [], partial: [], fading: [], scores: [], rejects: 0, tries: 0, inputOn: false, freeTimer: 0, forceDemo: false, review: false };
+let session = null;
+
+function buildQueue(mode) {
+  const st = S.settings;
+  const order = GLYPHS.filter(g => g.world >= st.startWorld || (st.startWorld === 0));
+  const mastered = order.filter(g => prog(g.id).mastered);
+  const t = now();
+  const due = mastered.filter(g => prog(g.id).next <= t).sort((a, b) => prog(a.id).next - prog(b.id).next);
+  if (mode === 'name') {
+    const name = (st.name || '').replace(/[^A-Za-z]/g, '');
+    return name.split('').map((c, i) => ({ id: i === 0 ? c.toUpperCase() : c.toLowerCase() })).filter(q => byId[q.id]);
+  }
+  if (mode === 'mystery') {
+    const list = GLYPHS.filter(g => !g.isShape); // any letter or number, whatever the progress
+    const out = []; for (let i = 0; i < Math.min(st.sessionLen, 8); i++) out.push({ id: list[Math.floor(Math.random() * list.length)].id, mystery: true });
+    return out;
+  }
+  if (mode && mode.startsWith('world:')) {
+    const gs = GLYPHS.filter(g => g.world === +mode.slice(6));
+    const list = [...gs.filter(g => !prog(g.id).mastered), ...gs.filter(g => prog(g.id).mastered)];
+    return Array.from({ length: Math.max(st.sessionLen, Math.min(list.length, 12)) }, (_, i) => ({ id: list[i % list.length].id })).slice(0, Math.max(st.sessionLen, Math.min(list.length, 12)));
+  }
+  if (mode && byId[mode]) return Array.from({ length: Math.min(4, st.sessionLen) }, () => ({ id: mode }));
+  const front = order.filter(g => !prog(g.id).mastered).slice(0, 2);
+  const q = [];
+  const warm = mastered.length ? mastered[Math.floor(Math.random() * Math.min(6, mastered.length)) + Math.max(0, mastered.length - 6)] || mastered[0] : null;
+  if (warm) q.push({ id: warm.id, warm: true });
+  const reviews = due.slice(0, st.sessionLen >= 8 ? 2 : 1);
+  const learnN = Math.max(1, st.sessionLen - q.length - reviews.length);
+  for (let i = 0; i < learnN; i++) { const g = front.length ? front[i % front.length] : (mastered[i % Math.max(1, mastered.length)] || order[0]); q.push({ id: g.id }); }
+  reviews.forEach((g, i) => q.splice(Math.min(q.length, 3 + i * 3), 0, { id: g.id, review: true }));
+  return q.slice(0, st.sessionLen);
+}
+
+async function startSession(mode, opts = {}) {
+  audio();
+  const q = buildQueue(mode);
+  if (!q.length) return;
+  session = { queue: q, idx: 0, results: [], newStickers: [], mode };
+  show('play');
+  applyHand();
+  renderDots();
+  $('#playStkCount').textContent = Object.keys(S.stickers).length;
+  if (!opts.skipGrip && (!session.mode || session.mode === 'name' || session.mode === 'mystery' || session.mode.startsWith('world:'))) await gripCard();
+  nextSlot();
+}
+function gripCard() {
+  return new Promise(res => {
+    const o = $('#msgO');
+    o.innerHTML = `<div class="card"><div class="grip">🤏</div><h2>Bird-beak pinch!</h2><p>Hold the pencil with a pinch, like a bird's beak.</p><button class="big-btn" id="gripGo">Ready!</button></div>`;
+    o.hidden = false;
+    say('Pinch your pencil like a bird beak. Ready?');
+    const go = () => { o.hidden = true; clearTimeout(t); res(); };
+    const t = setTimeout(go, 6000);
+    $('#gripGo').onclick = go;
+  });
+}
+function renderDots() {
+  const d = $('#dots'); d.innerHTML = '';
+  session.queue.forEach((_, i) => {
+    const r = session.results[i], el = document.createElement('div');
+    el.className = 'dot' + (i === session.idx ? ' now' : '') + (r ? (r >= 3 ? ' done3' : ' done') : '');
+    d.appendChild(el);
+  });
+}
+function applyHand() {
+  $('#playTop').classList.toggle('lefty', !!S.settings.lefty);
+  board.classList.toggle('lefty-board', !!S.settings.lefty);
+}
+function nextSlot() {
+  if (session.idx >= session.queue.length) return finale();
+  const slot = session.queue[session.idx];
+  cur.g = byId[slot.id]; cur.tries = 0; cur.review = !!slot.review; cur.mystery = !!slot.mystery; cur.forceDemo = false;
+  const p = prog(cur.g.id); if (!p.started) p.started = now();
+  renderDots();
+  startAttempt();
+}
+function stageFor(g) {
+  if (cur.mystery) return 6;
+  const p = prog(g.id);
+  return p.mastered ? 6 : p.stage;
+}
+async function startAttempt() {
+  const g = cur.g;
+  cur.stage = stageFor(g);
+  cur.done = []; cur.accepted = []; cur.free = []; cur.partial = []; cur.fading = []; cur.scores = []; cur.rejects = 0; cur.inputOn = false;
+  clearTimeout(cur.freeTimer);
+  inkC.classList.remove('glow');
+  $('#doneBtn').hidden = true;
+  layoutBoard(); drawModelCard();
+  const first = cur.tries === 0, mine = session;
+  if (cur.stage <= 2 && (first || cur.forceDemo) && (cur.stage === 1 || cur.forceDemo)) {
+    say(g.say || g.ask); await sleep(500);
+    if (session !== mine) return;
+    await pipCrawl(g.strokes.map((_, i) => i));
+    if (session !== mine) return;
+    cur.forceDemo = false;
+    say('Your turn!');
+  } else if (cur.stage <= 4) { if (first) say(g.say || g.ask); else say('Try again! You can do it.'); }
+  else if (cur.stage === 5) say(first ? `Copy this one! ${g.say || ''}` : 'Try again! Look at the little picture.');
+  else say(g.ask);
+  cur.inputOn = true;
+}
+function onStroke(s) {
+  const user = s.pts.map(p => [p[0], p[1]]);
+  if (cur.stage >= 5) {
+    if (pathLen(user) < 3 && cur.free.length === 0 && !cur.g.strokes.some(isDotStroke)) { renderInk(); return; }
+    cur.free.push({ pts: s.pts, user });
+    $('#doneBtn').hidden = false;
+    const expect = cur.g.strokes.length;
+    clearTimeout(cur.freeTimer);
+    cur.freeTimer = setTimeout(finishFree, cur.free.length >= expect ? 1500 : 3200);
+    renderInk(); return;
+  }
+  const refs = cur.g.strokes.map(refPx);
+  const remaining = refs.map((_, i) => i).filter(i => !cur.done.includes(i));
+  if (!remaining.length) { renderInk(); return; }
+  if (pathLen(user) < 4 && !remaining.some(i => isDotStroke(refs[i]))) { renderInk(); return; } // stray tap
+  // Candidates: any single remaining stroke, or consecutive remaining strokes drawn in one go.
+  let best = null;
+  remaining.forEach((i, k) => {
+    for (let n = 1; n <= 3 && k + n <= remaining.length; n++) {
+      const idxs = remaining.slice(k, k + n);
+      if (idxs.some((v, j) => j && v !== idxs[j - 1] + 1)) break;
+      if (n > 1 && idxs.some(v => isDotStroke(refs[v]))) break;
+      const ref = idxs.flatMap(v => refs[v]);
+      const r = Math.max(...idxs.map(v => strokeTol(refs[v], cur.stage)));
+      const m = scoreStroke(user, ref, r);
+      const sc = m.score - (k > 0 ? .05 : 0) - (n > 1 ? .03 : 0);
+      if (!best || sc > best.sc) best = { sc, m, idxs, r };
+    }
+  });
+  const speed = pathLen(user) / Math.max(1, s.t1 - s.t0); // px per ms
+  if (best.sc >= .5) {
+    cur.done.push(...best.idxs);
+    cur.accepted.push({ pts: s.pts });
+    cur.scores.push(...best.idxs.map(() => best.sc));
+    SFX.stroke(cur.done.length - 1);
+    const end = user[user.length - 1]; burst(...toScreen(end), 14, 'spark', .6);
+    drawGuide(); renderInk();
+    finishIfDone(refs);
+    return;
+  }
+  // Not a whole stroke on its own? If the ink stays on the letter, keep it: children often draw
+  // one stroke in pieces (an O in two halves) or go back over a bit. Done once the pieces cover it.
+  const lines = remaining.filter(i => !isDotStroke(refs[i]));
+  const dense = Object.fromEntries(lines.map(i => [i, resample(refs[i], 96)]));
+  const tol = Object.fromEntries(lines.map(i => [i, strokeTol(refs[i], cur.stage)]));
+  const Us = resample(user, 40);
+  const onPath = Us.filter(p => lines.some(i => minD(p, dense[i]) <= tol[i])).length / Us.length;
+  if (onPath >= .75 && pathLen(user) > U * .1) {
+    cur.partial.push({ pts: s.pts, user, pr: onPath });
+    const ink = cur.partial.flatMap(q => resample(q.user, 60));
+    let completed = [];
+    lines.forEach(i => {
+      const R = resample(refs[i], 48), cov = R.filter(p => minD(p, ink) <= tol[i]).length / 48;
+      if (cov >= .85) completed.push([i, cov]);
+    });
+    if (completed.length) {
+      const prAvg = cur.partial.reduce((a, q) => a + q.pr, 0) / cur.partial.length;
+      completed.forEach(([i, cov]) => { cur.done.push(i); cur.scores.push(.35 * cov + .30 * prAvg + .25 * .85 + .10); });
+      // pieces that sit on the finished strokes turn gold
+      const keep = [];
+      cur.partial.forEach(q => {
+        const pts = resample(q.user, 30), on = pts.filter(p => completed.some(([i]) => minD(p, dense[i]) <= tol[i])).length / 30;
+        if (on >= .6) cur.accepted.push({ pts: q.pts }); else keep.push(q);
+      });
+      cur.partial = keep;
+      SFX.stroke(cur.done.length - 1);
+      burst(...toScreen(user[user.length - 1]), 14, 'spark', .6);
+      drawGuide(); renderInk();
+      finishIfDone(refs);
+    } else { tone(NOTE(79), 0, .15, 'sine', .12); renderInk(); }
+    return;
+  }
+  {
+    cur.rejects++;
+    const target = remaining[0];
+    const p = prog(cur.g.id); p.fails[target] = (p.fails[target] || 0) + 1;
+    const fade = { pts: s.pts, alpha: 1 }; cur.fading.push(fade);
+    (async () => { for (let k = 0; k < 10; k++) { fade.alpha = 1 - k / 10; renderInk(); await sleep(40); } cur.fading = cur.fading.filter(f => f !== fade); renderInk(); })();
+    SFX.oops();
+    if (cur.rejects >= 3) { cur.inputOn = false; cur.forceDemo = true; finishAttempt(.3, { together: true }); return; }
+    hint(target, scoreStroke(user, refs[target], strokeTol(refs[target], cur.stage)), speed);
+  }
+}
+function finishIfDone(refs) {
+  if (cur.done.length < refs.length) return;
+  cur.inputOn = false;
+  const mean = cur.scores.reduce((a, b) => a + b, 0) / cur.scores.length;
+  finishAttempt(Math.max(0, mean - Math.min(.2, cur.rejects * .05)));
+}
+async function hint(i, m, speed) {
+  const refs = cur.g.strokes.map(refPx);
+  cur.inputOn = false;
+  if (speed > 2.6 && m.Pr < .6) { bubble('Slow and steady, like Pip!'); say('Whoa, Pip got dizzy! Slow and steady, like Pip.'); await pipCrawl([i], { speed: .6 }); }
+  else if (m.C < .55 && m.Pr > .6) { bubble('Pip needs this bit too!'); say('Pip needs this bit too!'); await pipCrawl([i], { speed: .8, highlight: '#27AE6B' }); }
+  else { bubble("Let's try that one together!"); say("Let's try that one together!"); await pipCrawl([i], { speed: .8 }); }
+  cur.inputOn = true;
+}
+$('#doneBtn').onclick = () => { clearTimeout(cur.freeTimer); finishFree(); };
+function finishFree() {
+  if (!cur.free.length || cur.stage < 5) return;
+  cur.inputOn = false; $('#doneBtn').hidden = true;
+  const g = cur.g, users = cur.free.map(f => f.user);
+  // Align the child's whole drawing to the reference box (position and size don't matter here).
+  const refAll = g.strokes.map(refPx), all = users.flat(), rAll = refAll.flat();
+  const bb = pts => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; pts.forEach(([x, y]) => { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); }); return { x0: a, x1: b, y0: c, y1: d, w: b - a, h: d - c }; };
+  const ub = bb(all), rb = bb(rAll);
+  const sc = Math.max(rb.w, rb.h) / Math.max(1, Math.max(ub.w, ub.h));
+  const map = ([x, y]) => [(x - (ub.x0 + ub.x1) / 2) * sc + (rb.x0 + rb.x1) / 2, (y - (ub.y0 + ub.y1) / 2) * sc + (rb.y0 + rb.y1) / 2];
+  const aligned = users.map(s => s.map(map)), aAll = aligned.flat();
+  const r = Math.max(...refAll.map(s => strokeTol(s, cur.stage))) * 1.15;
+  const R = refAll.flatMap(s => resample(s, 40)), A = aligned.flatMap(s => resample(s, 60));
+  const C = R.filter(p => minD(p, A) <= r).length / R.length;
+  const Pr = A.filter(p => minD(p, R) <= r).length / A.length;
+  let geo = .55 * C + .45 * Pr;
+  const cnt = Math.abs(users.filter(s => pathLen(s) > 3).length - g.strokes.length);
+  if (cnt > 1) geo -= .08;
+  let score = geo, rec = null;
+  if (!g.isShape && MODEL) {
+    rec = recognise(users);
+    const grp = groupOf(g.ch);
+    const top1 = rec[0][0], pT = rec.filter(([c]) => grp.has(c)).reduce((a, [, p]) => a + p, 0);
+    const top3 = rec.slice(0, 3).some(([c]) => grp.has(c));
+    const cnn = grp.has(top1) ? 1 : top3 ? Math.max(.6, Math.min(1, pT * 2)) : Math.min(.5, pT * 2);
+    score = .5 * geo + .5 * cnn;
+    if (geo < .35) score = Math.min(score, .55);
+  }
+  cur.lastRec = rec;
+  finishAttempt(Math.max(0, Math.min(1, score)));
+}
+
+const starsFor = sc => sc >= .8 ? 3 : sc >= .62 ? 2 : 1;
+function toUnits(pts) { return pts.filter((_, i) => i % 2 === 0).map(([x, y]) => [+((x - OX) / U).toFixed(3), +((y - TOP) / U).toFixed(3)]); }
+
+async function finishAttempt(score, opt = {}) {
+  const g = cur.g, p = prog(g.id), stars = opt.together ? 1 : starsFor(score);
+  cur.tries++;
+  const before = { stage: p.stage, mastered: p.mastered };
+  p.attempts++;
+  p.ema = p.attempts === 1 ? score : .7 * p.ema + .3 * score;
+  p.recent.push(stars); if (p.recent.length > 8) p.recent.shift();
+  // thumbnails for the parent view
+  const strokesU = (cur.stage >= 5 ? cur.free : cur.accepted).map(s => toUnits(s.pts.map(q => [q[0], q[1]])));
+  if (!p.first && strokesU.length) p.first = { strokes: strokesU, at: now(), stage: cur.stage };
+  if (stars === 3 && score >= p.bestScore && strokesU.length) { p.best = { strokes: strokesU, at: now(), stage: cur.stage }; p.bestScore = score; }
+  // ladder
+  const last = n => p.recent.slice(-n);
+  let promoted = false, demoted = false, newlyMastered = false;
+  if (cur.mystery) { /* mystery play doesn't move the ladder */ }
+  else if (p.mastered) {
+    if (stars >= 2) { p.box = Math.min(5, p.box + 1); p.next = now() + [1, 1, 3, 7, 14, 30][p.box] * DAY; }
+    else if (last(2).length === 2 && last(2).every(v => v === 1)) { p.mastered = false; p.stage = 4; p.box = 0; p.recent = []; demoted = true; }
+  } else {
+    const s = p.stage;
+    if (s === 1 && last(2).length === 2 && last(2).every(v => v >= 2)) promoted = true;
+    else if ((s === 2 || s === 3) && last(4).filter(v => v >= 2).length >= 3) promoted = true;
+    else if ((s === 4 || s === 5) && last(4).filter(v => v === 3).length >= 3) promoted = true;
+    else if (s === 6 && stars >= 2) { p.mastered = true; p.box = 1; p.next = now() + DAY; newlyMastered = true; p.recent = []; }
+    if (promoted) { p.stage = Math.min(6, s + 1); p.recent = []; }
+    else if (!newlyMastered && last(2).length === 2 && last(2).every(v => v === 1) && s > 1) { p.stage = s - 1; p.recent = []; demoted = true; }
+  }
+  if (stars >= 2) S.stars += stars - 1;
+  let sticker = null;
+  if (stars === 3 && !S.stickers[g.id]) { S.stickers[g.id] = now(); sticker = g.sticker; session.newStickers.push(g.id); }
+  else if (stars === 3 && Math.random() < .12) { sticker = g.sticker; }
+  save();
+  const mine = session;
+  await celebrate(stars, { sticker, promoted, newlyMastered, together: opt.together, isNew: !!sticker && session.newStickers.includes(g.id) });
+  if (session !== mine || !session) return; // child went back to the map mid-celebration
+  const moveOn = stars >= 2 || cur.tries >= 3 || cur.mystery && cur.tries >= 2;
+  if (moveOn) { session.results[session.idx] = Math.max(session.results[session.idx] || 0, stars); session.idx++; nextSlot(); }
+  else startAttempt();
+}
+
+/* ================= Celebration ================= */
+const STAR_SVG = '<svg class="star" viewBox="0 0 100 100"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3z" stroke-linejoin="round"/></svg>';
+let celeToken = 0;
+function celebrate(stars, { sticker, promoted, newlyMastered, together, isNew }) {
+  const token = ++celeToken;
+  return new Promise(async res => {
+    const o = $('#celeO');
+    const titles = together ? ["Let's do it together!"] : stars === 3 ? ['You did it!', 'Super star!', 'Amazing!', 'Wow!'] : stars === 2 ? ['Yay!', 'Great job!', 'Nice one!'] : ['Nice try!', 'Good trying!'];
+    const title = titles[Math.floor(Math.random() * titles.length)];
+    o.innerHTML = `<div class="cele"><div class="stars">${STAR_SVG.repeat(3)}</div><h2>${title}</h2><div class="pip-wrap" id="celePip"></div></div>`;
+    o.style.background = stars === 3 ? 'rgba(122,92,250,.35)' : 'rgba(29,43,79,.22)';
+    o.hidden = false;
+    putPip($('#celePip'), stars === 3 ? 'dance' : stars === 2 ? 'dance' : 'wiggle');
+    const els = o.querySelectorAll('.star');
+    for (let i = 0; i < 3; i++) { await sleep(i ? 160 : 60); if (i < stars) { els[i].classList.add('on', 'pop'); SFX.pop(); } else els[i].classList.add('pop'); }
+    const br = board.getBoundingClientRect(), cx = br.left + br.width / 2, cy = br.top + br.height / 2;
+    if (stars === 1) { SFX.soft(); burst(cx, cy, 16, 'spark', .5); say(together ? "Let's do it together. Watch Pip!" : 'Nice try! Again?'); }
+    if (stars >= 2) { inkC.classList.add('glow'); }
+    if (stars === 2) { SFX.rise(); burst(cx, br.top + br.height * .3, 120, 'confetti'); playCheer(); }
+    if (stars === 3) {
+      SFX.fanfare(); burst(cx, br.top + br.height * .25, 160, 'confetti'); fireworks(4); setTimeout(playCheer, 450);
+      if (sticker) {
+        await sleep(500);
+        const el = document.createElement('div'); el.className = 'sticker-pop'; el.textContent = sticker;
+        el.style.left = (cx - 70) + 'px'; el.style.top = (cy - 70) + 'px'; document.body.appendChild(el);
+        el.animate([{ transform: 'scale(0) rotate(-30deg)' }, { transform: 'scale(1.3) rotate(10deg)', offset: .6 }, { transform: 'scale(1) rotate(0)' }], { duration: 600, easing: 'ease-out' });
+        await sleep(900);
+        const tr = $('#playStk').getBoundingClientRect();
+        const anim = el.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${tr.left - cx + 50}px, ${tr.top - cy + 50}px) scale(.2)` }], { duration: 700, easing: 'cubic-bezier(.5,-0.3,.7,1)', fill: 'forwards' });
+        await anim.finished.catch(() => {}); el.remove(); SFX.pop();
+        $('#playStkCount').textContent = Object.keys(S.stickers).length;
+      }
+    }
+    if (newlyMastered) { await sleep(400); say(`You can write ${cur.g.isShape ? 'it' : cur.g.ch} all by yourself!`, { kid: false }); }
+    else if (promoted && stars >= 2) { await sleep(300); }
+    let closed = false;
+    const close = () => { if (closed) return; closed = true; if (token === celeToken) o.hidden = true; o.onclick = null; res(); };
+    await sleep(stars === 3 ? (sticker ? 300 : 1300) : 1000);
+    o.onclick = close;
+    setTimeout(close, stars === 1 ? 1200 : 1100);
+  });
+}
+
+/* ================= Finale ================= */
+async function finale() {
+  S.lastSessionEnd = now(); S.sessions++; save();
+  const o = $('#msgO'), name = S.settings.name ? `, ${S.settings.name}` : '';
+  const stk = session.newStickers.map(id => byId[id].sticker);
+  // Then-and-now: a character with first and best attempts, at most every 2 weeks.
+  const tn = GLYPHS.filter(g => { const p = S.progress[g.id]; return p && p.first && p.best && p.best.at - p.first.at > 3 * DAY; });
+  const showTN = tn.length && now() - S.lastThenNow > 14 * DAY;
+  const nap = !!S.settings.cooldownMin, mode = session.mode;
+  o.innerHTML = `<div class="card"><div class="pip-wrap" id="finPip" style="width:170px"></div>
+    <h2>${nap ? `See you soon${name}!` : `Great writing${name}!`}</h2>
+    <p>${stk.length ? 'New stickers: <span style="font-size:34px">' + stk.join(' ') + '</span>' : nap ? 'Pip is getting sleepy. What a lot of writing!' : 'Pip loved that. Want to keep going?'}</p>
+    ${showTN ? `<div class="thenNow"><figure><canvas id="tnA"></canvas>Then</figure><figure><canvas id="tnB"></canvas>Now</figure></div>` : ''}
+    ${nap ? '<button class="big-btn" id="finGo">Bye-bye, Pip!</button>'
+      : '<button class="big-btn" id="finMore">Keep playing!</button><button class="chip" id="finGo">Back to the map</button>'}</div>`;
+  o.hidden = false;
+  putPip($('#finPip'), nap ? 'sleep' : 'dance');
+  if (showTN) {
+    const g = tn[Math.floor(Math.random() * tn.length)], p = S.progress[g.id];
+    [['#tnA', p.first], ['#tnB', p.best]].forEach(([sel, rec]) => { const c = $(sel), d = devicePixelRatio || 1; c.width = 150 * d; c.height = 150 * d; const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); drawGlyphMini(x, g, 150, 150, true, rec.strokes, '#7A5CFA'); });
+    S.lastThenNow = now(); save();
+    say(`Look how your ${g.isShape ? 'drawing' : g.ch} has grown! Then, and now!`);
+    await sleep(3200);
+  }
+  if (nap) { SFX.yawn(); say(`Great writing${name}! Pip is taking a little nap. See you soon!`); }
+  else { SFX.rise(); say(`Great writing${name}! Want to keep playing?`); }
+  $('#finGo').onclick = () => { o.hidden = true; session = null; renderMap(); show('map'); };
+  if (!nap) $('#finMore').onclick = () => { o.hidden = true; session = null; startSession(mode || null, { skipGrip: true }); };
+}
+
+/* ================= Map ================= */
+function napUntil() { const m = S.settings.cooldownMin; return m ? S.lastSessionEnd + m * 60000 : 0; }
+function renderMap() {
+  const name = S.settings.name;
+  $('#hello').innerHTML = `${name ? 'Hi ' + escapeHtml(name) + '!' : 'Hello!'}<small>Let's draw some letters with Pip</small>`;
+  $('#starCount').textContent = S.stars;
+  $('#stkCount').textContent = Object.keys(S.stickers).length;
+  $('#nameBtn').hidden = !(name && name.replace(/[^A-Za-z]/g, '').length);
+  const t = now(), nap = napUntil();
+  const napping = nap > t;
+  putPip($('#mapPip'), napping ? 'sleep' : 'wiggle');
+  $('#playBtn').disabled = napping; $('#mysteryBtn').disabled = napping; $('#nameBtn').disabled = napping;
+  $('#napNote').hidden = !napping;
+  if (napping) { const d = new Date(nap); $('#napNote').textContent = `Pip is napping. Back at ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`; }
+  const st = S.settings, order = GLYPHS.filter(g => g.world >= st.startWorld || st.startWorld === 0);
+  const frontIdx = order.findIndex(g => !prog(g.id).mastered);
+  const nextId = frontIdx >= 0 ? order[frontIdx].id : null;
+  const wrap = $('#islands'); wrap.innerHTML = '';
+  WORLDS.forEach((w, wi) => {
+    if (wi < st.startWorld && st.startWorld !== 0) return;
+    const gs = GLYPHS.filter(g => g.world === wi);
+    const done = gs.filter(g => S.progress[g.id] && S.progress[g.id].mastered).length;
+    const el = document.createElement('div');
+    el.className = 'island';
+    el.style.setProperty('--isl', `hsl(${w.hue} 75% 62%)`); el.style.setProperty('--isl-dark', `hsl(${w.hue} 55% 42%)`);
+    el.innerHTML = `<h3><button class="isl-play" aria-label="Play ${w.name}"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>${w.name}</button><span>${done}/${gs.length}</span></h3><div class="bubbles"></div>`;
+    el.querySelector('.isl-play').onclick = () => { if (!napping) startSession('world:' + wi); };
+    const bb = el.querySelector('.bubbles');
+    gs.forEach(g => {
+      const p = S.progress[g.id], b = document.createElement('button');
+      const reachable = true; // every character is open from day one
+      b.className = 'bub' + (g.isShape ? ' shape' : '') + (p && p.attempts ? ' s' + (p.mastered ? 6 : p.stage) : '') + (g.id === nextId ? ' next' : '') + (p && p.mastered && p.next <= t ? ' due' : '');
+      b.style.setProperty('--h', w.hue);
+      b.innerHTML = (g.isShape ? shapeIcon(g) : g.ch) + (S.stickers[g.id] ? `<span class="stk">${g.sticker}</span>` : '');
+      b.setAttribute('aria-label', g.isShape ? g.word : g.ch);
+      b.onclick = () => { if (napping || !reachable) return; startSession(g.id); };
+      bb.appendChild(b);
+    });
+    wrap.appendChild(el);
+  });
+}
+// Small picture of a shape, drawn from its own strokes (no font symbols needed).
+function shapeIcon(g) {
+  const b = g.bounds, pad = .12, w = Math.max(b.w, .2) + 2 * pad, h = (b.y1 - b.y0) + 2 * pad, sz = Math.max(w, h);
+  const ox = b.x0 - pad - (sz - w) / 2, oy = b.y0 - pad - (sz - h) / 2;
+  const d = g.strokes.map(st => 'M' + st.filter((_, i) => i % 2 === 0 || i === st.length - 1).map(([x, y]) => (x - ox).toFixed(3) + ' ' + (y - oy).toFixed(3)).join('L')).join('');
+  return `<svg viewBox="0 0 ${sz.toFixed(3)} ${sz.toFixed(3)}" width="26" height="26" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="${(sz * .1).toFixed(3)}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+const escapeHtml = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+$('#playBtn').onclick = () => startSession(null);
+$('#mysteryBtn').onclick = () => startSession('mystery');
+$('#nameBtn').onclick = () => startSession('name');
+$('#homeBtn').onclick = () => { speechSynthesis.cancel && speechSynthesis.cancel(); cur.inputOn = false; session = null; $('#celeO').hidden = true; $('#msgO').hidden = true; renderMap(); show('map'); };
+$('#sayBtn').onclick = async () => { if (!cur.g || !cur.inputOn) return; say(cur.stage === 6 ? cur.g.ask : (cur.g.say || cur.g.ask)); if (cur.stage <= 2) { const left = cur.g.strokes.map((_, i) => i).filter(i => !cur.done.includes(i)); await pipCrawl(left); } };
+$('#eraseBtn').onclick = () => { if (!cur.g || !cur.inputOn) return; SFX.pop(); cur.done = []; cur.accepted = []; cur.free = []; cur.partial = []; cur.scores = []; cur.rejects = 0; clearTimeout(cur.freeTimer); $('#doneBtn').hidden = true; drawGuide(); renderInk(); };
+
+/* ================= Sticker book ================= */
+$('#bookBtn').onclick = () => { renderBook(); show('book'); };
+$('#bookHome').onclick = () => { renderMap(); show('map'); };
+function renderBook() {
+  const page = $('#bookPage'); page.innerHTML = '';
+  const ids = Object.keys(S.stickers).sort((a, b) => S.stickers[a] - S.stickers[b]);
+  $('#bookCount').textContent = ids.length;
+  if (!ids.length) { page.innerHTML = '<div class="empty-book">Write a letter really well to win your first sticker!</div>'; return; }
+  ids.forEach((id, i) => {
+    const g = byId[id]; if (!g) return;
+    const pos = S.stickerPos[id] || [.08 + (i % 9) * .105, .14 + Math.floor(i / 9) * .2];
+    const el = document.createElement('div'); el.className = 'stk-item'; el.textContent = g.sticker;
+    el.style.left = pos[0] * 100 + '%'; el.style.top = pos[1] * 100 + '%';
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('lift'); SFX.pop(); page.appendChild(el);
+      const r = page.getBoundingClientRect();
+      const mv = ev => { el.style.left = Math.min(98, Math.max(2, (ev.clientX - r.left) / r.width * 100)) + '%'; el.style.top = Math.min(96, Math.max(4, (ev.clientY - r.top) / r.height * 100)) + '%'; };
+      const up = () => { el.classList.remove('lift'); S.stickerPos[id] = [parseFloat(el.style.left) / 100, parseFloat(el.style.top) / 100]; save(); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); };
+      el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
+    });
+    page.appendChild(el);
+  });
+}
+
+/* ================= Parent gate ================= */
+(() => {
+  const lock = $('#lock'), ring = $('#lockRing'); let t0 = 0, raf = 0;
+  const reset = () => { cancelAnimationFrame(raf); ring.style.strokeDashoffset = 132; t0 = 0; };
+  lock.addEventListener('pointerdown', e => { e.preventDefault(); t0 = performance.now(); const step = t => { const k = Math.min(1, (t - t0) / 2000); ring.style.strokeDashoffset = 132 * (1 - k); if (k >= 1) { reset(); openGate(); } else raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => lock.addEventListener(ev, reset));
+})();
+function openGate() {
+  const a = 5 + Math.floor(Math.random() * 5), b = 6 + Math.floor(Math.random() * 4), ans = a + b;
+  $('#gateQ').textContent = `${a} + ${b} = ?`;
+  const opts = [ans, ans + 2, ans - 3].sort(() => Math.random() - .5);
+  $('#gateOpts').innerHTML = opts.map(v => `<button data-v="${v}">${v}</button>`).join('');
+  $('#gate').hidden = false;
+  $('#gateOpts').onclick = e => { const v = +e.target.dataset.v; if (!v) return; $('#gate').hidden = true; if (v === ans) openParent(); };
+}
+$('#gateCancel').onclick = () => { $('#gate').hidden = true; };
+
+/* ================= Parent area ================= */
+let selCell = null;
+function openParent() { renderParent(); show('parent'); }
+$('#parentClose').onclick = () => { renderMap(); show('map'); };
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === t));
+  document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t.dataset.tab);
+  if (t.dataset.tab === 'sounds') renderSounds();
+});
+function cellStyle(p, h) {
+  if (!p || !p.attempts) return 'background:#EEF2F7;color:#A4AEC2;border:1px dashed #CBD3E1';
+  if (p.mastered) return 'background:#FFC23D;color:#5B3D00';
+  if (p.stage === 6) return 'background:#FFE07A;color:#6B4A00';
+  if (p.stage >= 4) return `background:hsl(${h} 80% 74%);color:hsl(${h} 60% 18%)`;
+  return `background:hsl(${h} 85% 90%);color:hsl(${h} 55% 28%)`;
+}
+function renderParent() {
+  const all = GLYPHS, ps = all.map(g => S.progress[g.id]).filter(Boolean);
+  const mastered = ps.filter(p => p.mastered).length, started = ps.filter(p => p.attempts).length, attempts = ps.reduce((a, p) => a + p.attempts, 0);
+  const due = all.filter(g => { const p = S.progress[g.id]; return p && p.mastered && p.next <= now(); }).length;
+  $('#pStats').innerHTML = [[mastered, 'mastered of ' + all.length], [started, 'started'], [attempts, 'attempts'], [S.sessions, 'sessions'], [due, 'due for review']]
+    .map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+  const grid = $('#pGrid'); grid.innerHTML = '';
+  all.forEach(g => {
+    const p = S.progress[g.id], b = document.createElement('button');
+    b.className = 'pcell'; b.style.cssText = cellStyle(p, 205);
+    b.setAttribute('aria-pressed', selCell === g.id);
+    b.innerHTML = `${g.isShape ? shapeIcon(g) : g.ch}<small>${p && p.attempts ? (p.mastered ? '★' : 'stage ' + p.stage) : ''}</small>`;
+    b.onclick = () => { selCell = g.id; renderParent(); };
+    grid.appendChild(b);
+  });
+  renderDetail();
+  // settings controls
+  $('#sName').value = S.settings.name;
+  seg('#sAge', [[3, '3'], [4, '4'], [5, '5'], [6, '6+']], 'age');
+  seg('#sLen', [[5, '5 letters'], [8, '8 letters'], [12, '12 letters']], 'sessionLen');
+  seg('#sCool', [[0, 'No break'], [30, '30 min']], 'cooldownMin');
+  seg('#sHand', [[false, 'Right'], [true, 'Left']], 'lefty');
+  seg('#sPen', [['auto', 'Auto'], ['on', 'Always'], ['off', 'Off']], 'penOnly');
+  seg('#sSound', [[true, 'On'], [false, 'Off']], 'sound');
+  $('#sWorld').innerHTML = WORLDS.map((w, i) => `<option value="${i}" ${i === S.settings.startWorld ? 'selected' : ''}>${w.name}</option>`).join('');
+  $('#modelNote').textContent = MODEL ? `A handwriting model is loaded (${MODEL.source === 'emnist' ? 'trained on EMNIST handwriting' : 'trained on synthetic child-style handwriting'}). It is used at stages 5 and 6.` : 'No handwriting model loaded; stages 5 and 6 use shape matching only.';
+}
+function renderDetail() {
+  const box = $('#pDetail'); if (!selCell) { box.innerHTML = '<p class="note" style="margin-top:12px">Tap a character to see its first and best attempts.</p>'; return; }
+  const g = byId[selCell], p = prog(g.id);
+  const worst = Object.entries(p.fails).sort((a, b) => b[1] - a[1])[0];
+  const fmt = t => t ? new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' }) : '–';
+  box.innerHTML = `<div class="detail"><div class="thumbs"><figure><canvas id="thF"></canvas>First${p.first ? ' · ' + fmt(p.first.at) : ''}</figure><figure><canvas id="thB"></canvas>Best${p.best ? ' · ' + fmt(p.best.at) : ''}</figure><figure><canvas id="thR"></canvas>Strokes</figure></div>
+  <div><dl class="kv"><dt>Character</dt><dd>${g.isShape ? g.word : g.ch} · ${WORLDS[g.world].name}</dd>
+  <dt>Ladder</dt><dd>${p.mastered ? 'Mastered · review box ' + p.box : 'Stage ' + p.stage + ' of 6'}</dd>
+  <dt>Attempts</dt><dd>${p.attempts}</dd><dt>Skill score</dt><dd>${p.attempts ? Math.round(p.ema * 100) + ' / 100' : '–'}</dd>
+  <dt>Last tries</dt><dd>${p.recent.length ? p.recent.map(v => '★'.repeat(v)).join(' · ') : '–'}</dd>
+  <dt>Hardest stroke</dt><dd>${worst && worst[1] > 1 ? 'Stroke ' + (+worst[0] + 1) + ' (' + worst[1] + ' misses)' : '–'}</dd>
+  <dt>Next review</dt><dd>${p.mastered ? fmt(p.next) : '–'}</dd></dl>
+  <div class="row-btns"><button class="sbtn primary" id="dPlay">Practise now</button><button class="sbtn" id="dDown">Stage −</button><button class="sbtn" id="dUp">Stage +</button><button class="sbtn" id="dReset">Reset this one</button></div></div></div>`;
+  const draw = (sel, strokes, col, hiStroke) => { const c = $(sel), d = devicePixelRatio || 1; c.width = 130 * d; c.height = 130 * d; const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0);
+    if (strokes) drawGlyphMini(x, g, 130, 130, true, strokes, col); else { x.fillStyle = '#A4AEC2'; x.font = '13px system-ui'; x.textAlign = 'center'; x.fillText('Not yet', 65, 68); }
+    if (hiStroke != null && g.strokes[hiStroke]) drawGlyphMini(x, g, 130, 130, false, [g.strokes[hiStroke]], '#FF6347'); };
+  draw('#thF', p.first && p.first.strokes, '#7A5CFA'); draw('#thB', p.best && p.best.strokes, '#27AE6B'); draw('#thR', g.strokes, '#C9D3E1', worst && worst[1] > 1 ? +worst[0] : null);
+  $('#dPlay').onclick = () => startSession(g.id);
+  $('#dUp').onclick = () => { if (p.stage < 6) p.stage++; else { p.mastered = true; p.box = 1; p.next = now() + DAY; } p.recent = []; if (!p.attempts) p.attempts = 0; save(); renderParent(); };
+  $('#dDown').onclick = () => { if (p.mastered) { p.mastered = false; p.stage = 6; } else p.stage = Math.max(1, p.stage - 1); p.recent = []; save(); renderParent(); };
+  $('#dReset').onclick = () => { delete S.progress[g.id]; delete S.stickers[g.id]; save(); renderParent(); };
+}
+function seg(sel, opts, key) {
+  const el = $(sel); el.innerHTML = opts.map(([v, l]) => `<button aria-pressed="${S.settings[key] === v}" data-v='${JSON.stringify(v)}'>${l}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; S.settings[key] = JSON.parse(b.dataset.v); save(); seg(sel, opts, key); };
+}
+$('#sName').addEventListener('input', e => { S.settings.name = e.target.value.trim(); save(); });
+$('#sWorld').addEventListener('change', e => { S.settings.startWorld = +e.target.value; save(); });
+$('#wakeBtn').onclick = () => { S.lastSessionEnd = 0; save(); $('#wakeBtn').textContent = 'Pip is awake'; };
+$('#resetBtn').onclick = () => { $('#resetConfirm').hidden = false; };
+$('#resetConfirm').onclick = () => { const keep = S.settings; S = defaults(); S.settings = keep; save(); $('#resetConfirm').hidden = true; selCell = null; renderParent(); };
+async function renderSounds() {
+  const list = await loadCheers(), ul = $('#cheerList');
+  ul.innerHTML = list.length ? '' : '<li class="note">No recordings yet.</li>';
+  list.forEach(c => { const li = document.createElement('li'); li.innerHTML = `<span style="flex:1">${escapeHtml(c.name)}</span>`;
+    const play = document.createElement('button'); play.className = 'sbtn'; play.textContent = 'Play'; play.onclick = async () => { audio(); try { const b = await AC.decodeAudioData(c.data.slice(0)); const s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(); } catch (e) { play.textContent = "Can't play this file"; } };
+    const del = document.createElement('button'); del.className = 'sbtn danger'; del.textContent = 'Remove'; del.onclick = async () => { await idb.del(c.id).catch(() => {}); renderSounds(); };
+    li.append(play, del); ul.appendChild(li); });
+}
+$('#cheerFile').addEventListener('change', async e => {
+  for (const f of e.target.files) { if (f.size > 3e6) continue; const data = await f.arrayBuffer(); await idb.put({ id: now() + '-' + f.name, name: f.name, data }).catch(() => {}); }
+  e.target.value = ''; renderSounds();
+});
+$('#modelFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const j = JSON.parse(await f.text()); if (loadModel(j)) { try { localStorage.setItem(KEY + '.model', JSON.stringify(j)); } catch (er) {} } } catch (er) { MODEL = null; }
+  renderParent();
+});
+try { const m = localStorage.getItem(KEY + '.model'); if (m) loadModel(JSON.parse(m)); } catch (e) {}
+
+/* ================= Boot ================= */
+addEventListener('resize', () => { fxSize(); if (!$('#play').hidden) layoutBoard(); });
+fxSize();
+loadCheers();
+renderMap();
+show('map');
+if (window.LL_PWA && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// test hook for automated checks
+window.__LL = { get S() { return S; }, GLYPHS, cur, scoreStroke, resample, recognise: s => recognise(s), groupOf, prog, buildQueue, starsFor, refPx: s => refPx(s), strokeTol, get U() { return U; }, start: m => startSession(m), get session() { return session; }, finale: () => finale() };
+})();
+</script>
